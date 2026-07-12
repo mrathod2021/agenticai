@@ -1,0 +1,31 @@
+[project]
+name = "agentcore-crash-course"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+# Intel Mac (x86_64): the newest onnxruntime/torch wheels dropped x86_64-macOS,
+# and only those newest wheels support 3.13/3.14. So local ML embeddings need
+# Python 3.12, which has broad Intel-Mac wheel coverage and is already installed.
+requires-python = ">=3.12"
+dependencies = [
+    "bedrock-agentcore>=1.0.7",
+    "bedrock-agentcore-starter-toolkit>=0.2.0",
+    "faiss-cpu>=1.13.0",
+    # fastembed = ONNX-runtime embeddings (no PyTorch). PyTorch dropped
+    # Intel-Mac wheels after 2.2.2. Left unpinned so uv can pick a fastembed +
+    # onnxruntime pair that still ships an x86_64-macOS wheel. Same MiniLM model.
+    "fastembed",
+    "langchain-community>=0.4.1",
+    "langchain-groq>=1.1.0",
+    "langchain[aws]>=1.1.0",
+    "langgraph>=1.0.4",
+    "langgraph-checkpoint-aws>=1.0.1",
+]
+
+[tool.uv]
+# Force uv to resolve versions that actually ship an x86_64-macOS wheel.
+# Without this, universal resolution picks the latest onnxruntime (no Intel-Mac
+# build) and install fails. This makes uv backtrack to a compatible pair.
+required-environments = [
+    "sys_platform == 'darwin' and platform_machine == 'x86_64'",
+]
